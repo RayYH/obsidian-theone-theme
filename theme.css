@@ -26,6 +26,8 @@ settings:
     options:
       - label: Custom (original colors and sliders)
         value: theone-palette-custom
+      - label: Ink — framed windows and warm paper
+        value: theone-palette-ink
       - label: Iris — indigo and lavender
         value: theone-palette-iris
       - label: Ocean — teal and sea glass
@@ -326,9 +328,9 @@ settings:
   --background-modifier-hover: rgba(23, 29, 40, 0.06);
 
   /* text */
-  --text-normal: #232936;
-  --text-muted: #5b6474;
-  --text-faint: #9aa3b2;
+  --text-normal: #101319;
+  --text-muted: #424c5e;
+  --text-faint: #596170;
 
   /* accent (HSL, drives Obsidian's accent system and every accent color below — configurable via Style Settings) */
   --accent-h: 239;
@@ -352,18 +354,18 @@ settings:
   --color-orange: #f76b15;
   --color-yellow: #b45309;
   --color-green: #059669;
-  --color-cyan: #0891b2;
+  --color-cyan: #006178;
   --color-blue: #2563eb;
-  --color-purple: #8b5cf6;
+  --color-purple: #6739b3;
   --color-pink: #db2777;
 
   --color-red-rgb: 229, 72, 77;
   --color-orange-rgb: 247, 107, 21;
   --color-yellow-rgb: 180, 83, 9;
   --color-green-rgb: 5, 150, 105;
-  --color-cyan-rgb: 8, 145, 178;
+  --color-cyan-rgb: 0, 97, 120;
   --color-blue-rgb: 37, 99, 235;
-  --color-purple-rgb: 139, 92, 246;
+  --color-purple-rgb: 103, 57, 179;
   --color-pink-rgb: 219, 39, 119;
   --text-muted-rgb: 91, 100, 116;
 
@@ -405,9 +407,9 @@ settings:
   --background-modifier-error-hover: #fca5a5;
   --background-modifier-hover: rgba(223, 228, 238, 0.06);
 
-  --text-normal: #dfe4ee;
-  --text-muted: #a0aabe;
-  --text-faint: #838fa5;
+  --text-normal: #f6f8ff;
+  --text-muted: #bbc5d5;
+  --text-faint: #a0acbf;
 
   --accent-h: 234;
   --accent-s: 89%;
@@ -710,7 +712,7 @@ a:hover {
 .markdown-rendered a.internal-link:hover,
 .cm-hmd-internal-link:hover {
   text-decoration: none;
-  background-image: linear-gradient(90deg, var(--link-color), hsl(var(--link-h2) var(--link-s) var(--link-l)));
+  background-image: linear-gradient(90deg, var(--link-color), var(--link-color-hover));
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -2054,14 +2056,15 @@ body.theone-justify-text .cm-line {
 body {
   --accent-h2: calc(var(--accent-h) + 28);
   --link-h2: calc(var(--link-h) + 25);
-  --text-accent: hsl(var(--accent-h) var(--accent-s) var(--accent-l));
-  --text-accent-hover: hsl(var(--accent-h) var(--accent-s) calc(var(--accent-l) - 8%));
+  --theone-ink-mix: black 25%;
+  --text-accent-hover: color-mix(in srgb, var(--text-accent), var(--text-normal) 25%);
+  --text-accent: color-mix(in srgb, hsl(var(--accent-h) var(--accent-s) var(--accent-l)), var(--theone-ink-mix));
   --interactive-accent: var(--text-accent);
   --interactive-accent-hover: var(--text-accent-hover);
   --text-selection: hsl(var(--accent-h) var(--accent-s) var(--accent-l) / 0.16);
   --accent-gradient: linear-gradient(135deg, var(--text-accent), hsl(var(--accent-h2) var(--accent-s) var(--accent-l)));
-  --link-color: hsl(var(--link-h) var(--link-s) var(--link-l));
-  --link-color-hover: hsl(var(--link-h) var(--link-s) calc(var(--link-l) - 8%));
+  --link-color-hover: color-mix(in srgb, var(--link-color), var(--text-normal) 25%);
+  --link-color: color-mix(in srgb, hsl(var(--link-h) var(--link-s) var(--link-l)), var(--theone-ink-mix));
   --link-external-color: var(--color-cyan);
   --link-external-color-hover: var(--color-cyan);
   --mermaid-node-color: var(--background-secondary);
@@ -2069,12 +2072,16 @@ body {
   --mermaid-sequence-number-bg: var(--text-accent);
 }
 body.theme-dark {
+  --theone-ink-mix: white 18%;
   --theone-title-gradient: linear-gradient(115deg,
     color-mix(in srgb, var(--text-accent) 65%, white),
     color-mix(in srgb, hsl(var(--accent-h2) var(--accent-s) var(--accent-l)) 72%, white));
-  --text-accent-hover: hsl(var(--accent-h) var(--accent-s) calc(var(--accent-l) + 8%));
-  --link-color-hover: hsl(var(--link-h) var(--link-s) calc(var(--link-l) + 8%));
   --text-selection: hsl(var(--accent-h) var(--accent-s) var(--accent-l) / 0.24);
+}
+
+/* Custom sliders can carry bright dark-mode colors into light mode. */
+body.theme-light.theone-palette-custom {
+  --theone-ink-mix: black 37%;
 }
 
 /* Palettes set the existing public HSL tokens directly. Custom leaves sliders
@@ -2358,8 +2365,8 @@ body.theme-dark.theone-palette-ember {
 
 /* Border-box keeps the complete frame inside the selected content width.
    Inset space uses padding so it works with CM6's measured editor geometry. */
-body.theone-content-frame .markdown-preview-view > .markdown-preview-sizer,
-body.theone-content-frame .markdown-source-view.mod-cm6 .cm-sizer {
+body:is(.theone-content-frame, .theone-palette-ink) .markdown-preview-view > .markdown-preview-sizer,
+body:is(.theone-content-frame, .theone-palette-ink) .markdown-source-view.mod-cm6 .cm-sizer {
   box-sizing: border-box;
   border: 1px solid var(--background-modifier-border);
   border-radius: var(--radius-l);
@@ -2383,7 +2390,7 @@ body.theone-content-frame .markdown-source-view.mod-cm6 .cm-sizer {
     min-width: 0;
     max-width: 100%;
   }
-  body.theone-content-frame .markdown-preview-view > .markdown-preview-sizer {
+  body:is(.theone-content-frame, .theone-palette-ink) .markdown-preview-view > .markdown-preview-sizer {
     border: none;
     border-radius: 0;
     background: none;
@@ -3057,4 +3064,110 @@ body:is(.theme-light, .theme-dark):not(.theone-hide-vault-switcher) .workspace-d
 }
 body:is(.theme-light, .theme-dark).theone-hide-vault-switcher .workspace-drawer-vault-switcher {
   display: none;
+}
+
+/* Ink — warm paper, blue ink and a brass focus line. */
+body.theone-palette-ink {
+  --nav-item-color: var(--text-muted);
+  --tab-text-color: var(--text-muted);
+  --tab-text-color-focused: var(--text-muted);
+  --inline-title-color: var(--text-normal);
+  --accent-h: 207;
+  --accent-s: 52%;
+  --link-h: 177;
+  --link-s: 65%;
+  --mark-h: 40;
+  --mark-s: 86%;
+  --mark-l: 65%;
+  --background-primary-alt: var(--background-secondary);
+  --background-modifier-form-field: var(--background-primary);
+  --background-modifier-form-field-highlighted: var(--background-secondary);
+  --interactive-normal: var(--background-secondary);
+  --interactive-hover: var(--background-modifier-border);
+}
+body.theme-light.theone-palette-ink {
+  --accent-l: 39%;
+  --link-l: 29%;
+  --background-primary: #fffefb;
+  --background-secondary: #f5f2ea;
+  --background-secondary-alt: #ddd5c6;
+  --background-modifier-border: #c8bead;
+  --text-normal: #090a0c;
+  --text-muted: #26282d;
+  --text-faint: #424447;
+  --theone-brass: #916324;
+}
+body.theme-dark.theone-palette-ink {
+  --accent-l: 72%;
+  --link-l: 67%;
+  --background-primary: #090b0e;
+  --background-secondary: #14191f;
+  --background-secondary-alt: #030405;
+  --background-modifier-border: #48505a;
+  --text-normal: #ffffff;
+  --text-muted: #e1e7ef;
+  --text-faint: #bdc9d6;
+  --theone-brass: #deba78;
+}
+
+@media screen {
+  /* Keep note contrast independent of the desktop and translucent panes. */
+  body.theone-palette-ink .markdown-preview-view > .markdown-preview-sizer,
+  body.theone-palette-ink .markdown-source-view.mod-cm6 .cm-sizer {
+    background: var(--background-primary);
+    color: var(--text-normal);
+    font-weight: 450;
+    -webkit-font-smoothing: auto;
+  }
+  body.theone-palette-ink .markdown-source-view.mod-cm6 .cm-content {
+    color: var(--text-normal);
+    font-weight: 450;
+  }
+  body.theone-palette-ink .workspace-split.mod-root {
+    background: var(--background-secondary-alt);
+  }
+  body.theone-palette-ink .mod-root .workspace-tabs:not(.mod-stacked) > .workspace-tab-container {
+    margin: 4px 5px 6px;
+    border: 1px solid var(--background-modifier-border);
+    border-radius: var(--radius-l);
+    box-shadow: 0 2px 4px rgb(0 0 0 / 12%);
+    overflow: hidden;
+  }
+  body.theone-palette-ink .mod-root .workspace-tabs:not(.mod-stacked) > .workspace-tab-container:has(> .workspace-leaf.mod-active) {
+    border-color: var(--theone-brass);
+  }
+  body.theone-palette-ink .workspace-tab-header.is-active .workspace-tab-header-inner {
+    box-shadow: inset 0 -2px var(--theone-brass);
+  }
+  body.theone-palette-ink .mod-root .view-header {
+    background: var(--background-secondary);
+    border-bottom: 1px solid var(--background-modifier-border);
+  }
+}
+
+/* Ink: align Codeblock Customizer's defaults with the reading surface.
+   Language-specific overrides and active-line colors remain available. */
+body.theone-palette-ink .view-content {
+  --codeblock-customizer-codeblock-background-color: var(--background-secondary);
+  --codeblock-customizer-gutter-background-color: color-mix(in srgb, var(--background-secondary), var(--text-normal) 5%);
+  --codeblock-customizer-gutter-text-color: var(--text-faint);
+  --code-background: var(--background-secondary);
+  --code-comment: var(--text-faint);
+}
+body.theone-palette-ink .markdown-rendered pre {
+  font-weight: 400;
+}
+
+/* Keep internal paragraph spacing, trim the gap above the bottom border. */
+body.theone-palette-ink .callout-content > :is(p, ul, ol):last-child {
+  margin-block-end: 0;
+}
+body.theone-palette-ink .callout-title {
+  color: color-mix(in srgb, rgb(var(--callout-color)), var(--text-normal) 32%);
+}
+body.theone-palette-ink .markdown-rendered blockquote > p + p {
+  margin-block-start: 0.65em;
+}
+body.theone-palette-ink .markdown-rendered blockquote > p:has(+ p) {
+  margin-block-end: 0;
 }
