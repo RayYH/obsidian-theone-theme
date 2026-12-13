@@ -93,6 +93,12 @@ settings:
     type: class-toggle
     default: false
   -
+    id: theone-table-nowrap
+    title: Scrollable tables
+    description: Keep table cell content on one line and scroll horizontally instead of wrapping it onto multiple lines.
+    type: class-toggle
+    default: false
+  -
     id: font-text-size
     title: Base font size
     type: variable-number-slider
@@ -400,8 +406,8 @@ settings:
   --background-modifier-hover: rgba(223, 228, 238, 0.06);
 
   --text-normal: #dfe4ee;
-  --text-muted: #8b94a6;
-  --text-faint: #5c6474;
+  --text-muted: #a0aabe;
+  --text-faint: #838fa5;
 
   --accent-h: 234;
   --accent-s: 89%;
@@ -494,8 +500,17 @@ body {
 .markdown-preview-view,
 .markdown-rendered {
   font-family: var(--font-text);
-  line-height: 1.7;
+  --line-height-normal: 1.78;
+  line-height: var(--line-height-normal);
   color: var(--text-normal);
+}
+
+.markdown-rendered p {
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.markdown-rendered :is(h1, h2, h3, h4), .inline-title {
+  text-wrap: balance;
 }
 
 /* Headings ---------------------------------------------------------------- */
@@ -618,7 +633,7 @@ body {
   padding: 0.7rem 1.1rem;
   border: 1px solid var(--background-modifier-border);
   border-radius: var(--radius-l);
-  background-image: var(--accent-gradient);
+  background-image: var(--theone-title-gradient, var(--accent-gradient));
   background-clip: text;
   -webkit-background-clip: text;
   color: var(--text-accent);
@@ -930,30 +945,60 @@ a.tag:hover,
    7. Tables
    -------------------------------------------------------------------------- */
 
+/* Center the Live Preview controls with their table. */
+.markdown-source-view.mod-cm6 .cm-table-widget .table-wrapper {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
 .markdown-rendered table {
+  width: fit-content;
+  margin-inline: auto;
   border-collapse: separate;
   border-spacing: 0;
   border-radius: var(--radius-m);
   overflow: hidden;
   border: 1px solid var(--background-modifier-border);
-}
-.markdown-rendered th {
-  background: var(--background-secondary);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
 }
 .markdown-rendered th,
 .markdown-rendered td {
-  border: 1px solid var(--background-modifier-border);
-  border-top: none;
-  border-left: none;
-  padding: 0.5em 0.85em;
+  border: 0;
+  padding: 0.55em 0.95em;
+  line-height: 1.5;
+}
+.markdown-rendered tr > :is(th, td):not(:last-child) {
+  border-inline-end: 1px solid var(--background-modifier-border);
+}
+.markdown-rendered tbody tr + tr > td {
+  border-top: 1px solid var(--background-modifier-border);
+}
+.markdown-rendered th {
+  background: color-mix(in srgb, var(--text-accent) 10%, var(--background-secondary));
+  color: var(--text-normal);
+  border-bottom: 2px solid color-mix(in srgb, var(--text-accent) 40%, var(--background-modifier-border));
+  font-weight: 600;
 }
 .markdown-rendered tbody tr:nth-child(even) {
-  background: hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.03);
+  background: hsl(var(--accent-h) var(--accent-s) var(--accent-l) / 0.045);
 }
-.markdown-rendered tbody tr:hover {
-  background: hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.06);
+@media (hover: hover) {
+  .markdown-rendered tbody tr:hover {
+    background: hsl(var(--accent-h) var(--accent-s) var(--accent-l) / 0.10);
+  }
+}
+
+/* Scrollable tables: table becomes its own scroll container so rounded
+   corners (overflow: hidden, above) still clip the horizontal scrollbar. */
+body.theone-table-nowrap .markdown-rendered table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+body.theone-table-nowrap .markdown-rendered th,
+body.theone-table-nowrap .markdown-rendered td {
+  white-space: nowrap;
 }
 
 /* --------------------------------------------------------------------------
@@ -1233,12 +1278,14 @@ input.task-list-item-checkbox::after {
   background: var(--background-modifier-hover);
 }
 .nav-file-title.is-active {
+  box-shadow: inset 2px 0 var(--text-accent);
+  --theone-active-ink: color-mix(in srgb, var(--text-accent) 64%, var(--text-normal));
   background: linear-gradient(90deg, hsla(var(--accent-h), var(--accent-s), var(--accent-l), 0.14), transparent);
-  color: var(--text-accent);
+  color: var(--theone-active-ink);
   font-weight: 550;
 }
 .nav-file-title.is-active .nav-file-title-content {
-  color: var(--text-accent);
+  color: var(--theone-active-ink);
 }
 .nav-folder-title.is-active {
   color: var(--text-accent);
@@ -1375,7 +1422,8 @@ a {
   border-left: 2px solid var(--text-accent);
 }
 .cm-activeLine {
-  background: var(--background-modifier-hover);
+  background: hsl(var(--accent-h) var(--accent-s) var(--accent-l) / 0.075);
+  border-radius: var(--radius-s);
 }
 .cm-activeLineGutter {
   background: var(--background-modifier-hover);
@@ -2021,6 +2069,9 @@ body {
   --mermaid-sequence-number-bg: var(--text-accent);
 }
 body.theme-dark {
+  --theone-title-gradient: linear-gradient(115deg,
+    color-mix(in srgb, var(--text-accent) 65%, white),
+    color-mix(in srgb, hsl(var(--accent-h2) var(--accent-s) var(--accent-l)) 72%, white));
   --text-accent-hover: hsl(var(--accent-h) var(--accent-s) calc(var(--accent-l) + 8%));
   --link-color-hover: hsl(var(--link-h) var(--link-s) calc(var(--link-l) + 8%));
   --text-selection: hsl(var(--accent-h) var(--accent-s) var(--accent-l) / 0.24);
@@ -2267,8 +2318,19 @@ body.theme-dark.theone-palette-ember {
   scrollbar-width: thin;
   scrollbar-color: var(--text-muted) var(--background-secondary);
 }
-.markdown-rendered .mermaid svg,
-.markdown-source-view.mod-cm6 .mermaid svg {
+/* Pele dims zoom-out to 35% at fit size. Keep the minus legible. */
+.mermaid .pele-zoom button.pele-zoom-out:disabled {
+  opacity: 0.65 !important;
+}
+.mermaid .pele-zoom button svg {
+  width: 16px;
+  height: 16px;
+  min-width: 0;
+}
+
+/* Zoom controls and nested icons keep their intrinsic dimensions. */
+.markdown-rendered .mermaid svg:not(:where(.pele-zoom *, button *, svg *)),
+.markdown-source-view.mod-cm6 .mermaid svg:not(:where(.pele-zoom *, button *, svg *)) {
   /* Fixed-width SVGs scroll; percentage-width SVGs fit but remain readable
      on narrow panes instead of shrinking all diagram labels to tiny text. */
   min-width: min(36rem, var(--file-line-width));
@@ -2301,9 +2363,12 @@ body.theone-content-frame .markdown-source-view.mod-cm6 .cm-sizer {
   box-sizing: border-box;
   border: 1px solid var(--background-modifier-border);
   border-radius: var(--radius-l);
-  padding-inline: clamp(2rem, 3vw, 2.5rem);
+  padding-inline: clamp(1.8rem, 5%, 3rem);
   padding-top: 1.5rem;
-  box-shadow: 0 4px 20px var(--background-modifier-box-shadow);
+  background: radial-gradient(ellipse 80% 12rem at 50% 0,
+    hsl(var(--accent-h) var(--accent-s) var(--accent-l) / 0.065), transparent);
+  box-shadow: inset 0 1px 0 var(--text-selection),
+              0 8px 28px -16px var(--background-modifier-box-shadow);
 }
 
 @media print {
@@ -2314,13 +2379,14 @@ body.theone-content-frame .markdown-source-view.mod-cm6 .cm-sizer {
     padding: 0;
     box-shadow: none;
   }
-  .markdown-rendered .mermaid svg {
+  .markdown-rendered .mermaid svg:not(:where(.pele-zoom *, button *, svg *)) {
     min-width: 0;
     max-width: 100%;
   }
   body.theone-content-frame .markdown-preview-view > .markdown-preview-sizer {
     border: none;
     border-radius: 0;
+    background: none;
     box-shadow: none;
     padding-inline: 0;
   }
