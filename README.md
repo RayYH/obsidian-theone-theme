@@ -37,6 +37,12 @@ The theme works without additional plugins. Install the optional **Style Setting
 
 ## Color palettes
 
+Choose **Settings → Appearance → Base color scheme → Light** to see light colors. **Adapt to system** also works when your device uses light mode.
+
+Under **Style Settings → TheOne → Color palette → Light mode palette**, keep the matching variant or select a separate daytime palette. Your regular **Palette** choice still controls dark mode and layout features such as Ink’s frames.
+
+These are original adaptations inspired by Bear’s theme collection. Solarized Light draws on Ethan Schoonover, Nord Light on Sven Greb, Rosé Pine Dawn and Tokyo Night Light on their respective collectives, Catppuccin Latte on Catppuccin, Everforest Light on Sainnhe, Gruvbox Light on Pavel Pertsev, Ayu Light on Ike Ku, Duotone Snow on Simurai, and Notes on Apple Notes.
+
 Open **Settings → Style Settings → TheOne → Color palette → Palette** to select a preset. Each preset coordinates the note and sidebar surfaces, accents, internal links, and highlights. Switch between Obsidian's light and dark modes to use its matching variant.
 
 | Palette | Colors |

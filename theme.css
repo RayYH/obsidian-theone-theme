@@ -67,6 +67,36 @@ settings:
       - label: Aurora — glacial teal and violet
         value: theone-palette-aurora
   -
+    id: theone-light-palette
+    title: Light mode palette
+    description: "Applies when Settings → Appearance → Base color scheme is Light, or when your system switches to light mode."
+    type: class-select
+    allowEmpty: false
+    default: theone-follow-palette
+    options:
+      - label: Use the light variant of Palette
+        value: theone-follow-palette
+      - label: Solarized Light
+        value: theone-day-solarized-light
+      - label: Nord Light
+        value: theone-day-nord-light
+      - label: Rosé Pine Dawn
+        value: theone-day-rose-pine-dawn
+      - label: Tokyo Night Light
+        value: theone-day-tokyo-night-light
+      - label: Catppuccin Latte
+        value: theone-day-catppuccin-latte
+      - label: Everforest Light
+        value: theone-day-everforest-light
+      - label: Gruvbox Light
+        value: theone-day-gruvbox-light
+      - label: Ayu Light
+        value: theone-day-ayu-light
+      - label: Duotone Snow
+        value: theone-day-duotone-snow
+      - label: Notes
+        value: theone-day-notes
+  -
     id: theone-layout-heading
     title: Layout
     type: heading
@@ -311,7 +341,11 @@ settings:
   --radius-s: 6px;
   --radius-m: 8px;
   --radius-l: 12px;
+}
 
+/* Declare light colors on the same element as Obsidian's theme tokens. */
+:root,
+.theme-light {
   /* surfaces */
   --background-primary: #f7f8fa;
   --background-primary-alt: #eef0f4;
@@ -2308,6 +2342,13 @@ body.theme-dark.theone-palette-ember {
   min-width: 0;
   max-width: 100%;
 }
+/* Anchor zoom controls to the non-scrolling wrapper so horizontal scrolling
+   inside .mermaid does not carry them off to the left. */
+.markdown-rendered .el-pre:has(> .mermaid),
+.markdown-source-view.mod-cm6 .cm-preview-code-block:has(> .mermaid) {
+  position: relative;
+  margin-block: 1.25em;
+}
 .markdown-rendered .mermaid,
 .markdown-source-view.mod-cm6 .mermaid {
   box-sizing: border-box;
@@ -2324,6 +2365,126 @@ body.theme-dark.theone-palette-ember {
   overscroll-behavior-x: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--text-muted) var(--background-secondary);
+}
+.markdown-rendered .el-pre > .mermaid,
+.markdown-source-view.mod-cm6 .cm-preview-code-block > .mermaid {
+  position: static !important;
+  margin-block: 0;
+}
+.mermaid > .pele-zoom {
+  z-index: 2;
+}
+.mermaid > .theone-mermaid-fs {
+  appearance: none;
+  position: absolute;
+  top: var(--pele-zoom-top, 8px);
+  right: var(--pele-zoom-right, 8px);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid var(--mermaid-border-color, var(--background-modifier-border));
+  border-radius: var(--pele-radius, 4px);
+  background: var(--mermaid-background, var(--background-primary));
+  color: var(--mermaid-text-color, var(--text-normal));
+  opacity: 0.78;
+  cursor: pointer;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+.mermaid > .theone-mermaid-fs:hover {
+  opacity: 1;
+  background: var(--background-modifier-hover);
+}
+.mermaid:has(> .pele-zoom:not([hidden])) > .theone-mermaid-fs {
+  right: calc(var(--pele-zoom-right, 8px) + 36px);
+}
+.mermaid > .theone-mermaid-fs svg {
+  width: 15px;
+  height: 15px;
+  min-width: 0;
+}
+
+/* Fullscreen Mermaid lightbox overlay */
+.theone-mermaid-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-modal, 50);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem;
+  background: var(--lightbox-background, rgba(0, 0, 0, 0.82));
+  backdrop-filter: blur(4px);
+}
+.theone-mermaid-lightbox-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 92vw;
+  max-height: 88vh;
+  padding: 1.75rem;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-l);
+  background: var(--background-primary-alt);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+.theone-mermaid-lightbox-canvas {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center center;
+  cursor: grab;
+}
+.theone-mermaid-lightbox-canvas.is-dragging {
+  cursor: grabbing;
+}
+.theone-mermaid-lightbox-canvas svg {
+  display: block;
+  max-width: calc(92vw - 3.5rem);
+  max-height: calc(88vh - 3.5rem);
+  width: auto;
+  height: auto;
+}
+.theone-mermaid-lightbox-controls {
+  position: fixed;
+  top: 1rem;
+  right: 1.25rem;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  background: var(--background-primary);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+.theone-mermaid-lightbox-controls button {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--text-normal);
+  cursor: pointer;
+}
+.theone-mermaid-lightbox-controls button:hover {
+  background: var(--background-modifier-hover);
+}
+.theone-mermaid-lightbox-controls button svg {
+  width: 16px;
+  height: 16px;
 }
 /* Pele dims zoom-out to 35% at fit size. Keep the minus legible. */
 .mermaid .pele-zoom button.pele-zoom-out:disabled {
@@ -2385,6 +2546,9 @@ body:is(.theone-content-frame, .theone-palette-ink) .markdown-source-view.mod-cm
     border: none;
     padding: 0;
     box-shadow: none;
+  }
+  .mermaid > .theone-mermaid-fs {
+    display: none;
   }
   .markdown-rendered .mermaid svg:not(:where(.pele-zoom *, button *, svg *)) {
     min-width: 0;
@@ -3170,4 +3334,162 @@ body.theone-palette-ink .markdown-rendered blockquote > p + p {
 }
 body.theone-palette-ink .markdown-rendered blockquote > p:has(+ p) {
   margin-block-end: 0;
+}
+
+/* Light palettes override only the daytime colors. */
+body.theme-light {
+  --theone-title-gradient: linear-gradient(115deg, var(--text-accent), var(--link-color));
+  --code-background: var(--background-secondary);
+  --code-normal: var(--text-normal);
+  --code-comment: var(--text-muted);
+  --code-keyword: #633599;
+  --code-function: #174f94;
+  --code-string: #176041;
+  --code-value: #913f10;
+  --code-punctuation: var(--text-muted);
+}
+body.theme-light .view-content {
+  --codeblock-customizer-codeblock-background-color: var(--background-secondary);
+  --codeblock-customizer-gutter-background-color: var(--background-secondary-alt);
+  --codeblock-customizer-gutter-text-color: var(--text-muted);
+}
+body.theme-light .callout-title {
+  color: color-mix(in srgb, rgb(var(--callout-color)), var(--text-normal) 55%);
+}
+body.theme-light.theone-day-solarized-light {
+  --background-primary: #fdf6e3;
+  --background-secondary: #eee8d5;
+  --text-normal: #233e46;
+  --text-muted: #43606a;
+  --accent-h: 197;
+  --accent-s: 80%;
+  --link-h: 173;
+  --link-s: 68%;
+  --mark-h: 46;
+}
+body.theme-light.theone-day-nord-light {
+  --background-primary: #f5f8fc;
+  --background-secondary: #e5ebf3;
+  --text-normal: #242e40;
+  --text-muted: #495974;
+  --accent-h: 213;
+  --accent-s: 48%;
+  --link-h: 190;
+  --link-s: 73%;
+  --mark-h: 197;
+}
+body.theme-light.theone-day-rose-pine-dawn {
+  --background-primary: #fffaf3;
+  --background-secondary: #f2e9e1;
+  --text-normal: #372e46;
+  --text-muted: #655574;
+  --accent-h: 342;
+  --accent-s: 59%;
+  --link-h: 247;
+  --link-s: 41%;
+  --mark-h: 14;
+}
+body.theme-light.theone-day-tokyo-night-light {
+  --background-primary: #eff1f8;
+  --background-secondary: #e0e5f0;
+  --text-normal: #222e50;
+  --text-muted: #495577;
+  --accent-h: 232;
+  --accent-s: 68%;
+  --link-h: 265;
+  --link-s: 58%;
+  --mark-h: 220;
+}
+body.theme-light.theone-day-catppuccin-latte {
+  --background-primary: #eff1f5;
+  --background-secondary: #e2e5ed;
+  --text-normal: #313244;
+  --text-muted: #51546b;
+  --accent-h: 265;
+  --accent-s: 76%;
+  --link-h: 218;
+  --link-s: 85%;
+  --mark-h: 330;
+}
+body.theme-light.theone-day-everforest-light {
+  --background-primary: #fdf6e3;
+  --background-secondary: #f1ead5;
+  --text-normal: #303e37;
+  --text-muted: #4b5c52;
+  --accent-h: 98;
+  --accent-s: 45%;
+  --link-h: 175;
+  --link-s: 67%;
+  --mark-h: 76;
+}
+body.theme-light.theone-day-gruvbox-light {
+  --background-primary: #fbf1c7;
+  --background-secondary: #ebdbb2;
+  --text-normal: #302922;
+  --text-muted: #594c40;
+  --accent-h: 14;
+  --accent-s: 80%;
+  --link-h: 170;
+  --link-s: 61%;
+  --mark-h: 40;
+}
+body.theme-light.theone-day-ayu-light {
+  --background-primary: #fcfcfc;
+  --background-secondary: #f0f3f6;
+  --text-normal: #243345;
+  --text-muted: #4e6071;
+  --accent-h: 29;
+  --accent-s: 92%;
+  --link-h: 204;
+  --link-s: 74%;
+  --mark-h: 42;
+}
+body.theme-light.theone-day-duotone-snow {
+  --background-primary: #faf9ff;
+  --background-secondary: #eeeef8;
+  --text-normal: #292454;
+  --text-muted: #524d78;
+  --accent-h: 250;
+  --accent-s: 55%;
+  --link-h: 223;
+  --link-s: 65%;
+  --mark-h: 257;
+}
+body.theme-light.theone-day-notes {
+  --background-primary: #ffffff;
+  --background-secondary: #f5f4ef;
+  --text-normal: #202020;
+  --text-muted: #575550;
+  --accent-h: 38;
+  --accent-s: 95%;
+  --link-h: 30;
+  --link-s: 90%;
+  --mark-h: 49;
+}
+body.theme-light:is(
+  .theone-day-solarized-light,
+  .theone-day-nord-light,
+  .theone-day-rose-pine-dawn,
+  .theone-day-tokyo-night-light,
+  .theone-day-catppuccin-latte,
+  .theone-day-everforest-light,
+  .theone-day-gruvbox-light,
+  .theone-day-ayu-light,
+  .theone-day-duotone-snow,
+  .theone-day-notes
+) {
+  --theone-ink-mix: black 25%;
+  --accent-l: 35%;
+  --link-l: 34%;
+  --mark-s: 92%;
+  --mark-l: 65%;
+  --mark-a: 85%;
+  --text-faint: var(--text-muted);
+  --background-primary-alt: var(--background-secondary);
+  --background-secondary-alt: color-mix(in srgb, var(--background-secondary), var(--text-normal) 5%);
+  --background-modifier-border: color-mix(in srgb, var(--background-secondary), var(--text-normal) 19%);
+  --background-modifier-form-field: var(--background-primary);
+  --background-modifier-form-field-highlighted: var(--background-secondary);
+  --interactive-normal: var(--background-secondary);
+  --interactive-hover: var(--background-secondary-alt);
 }
