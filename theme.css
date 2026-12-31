@@ -528,6 +528,36 @@ body {
   margin-right: auto;
 }
 
+/* per-note width overrides via frontmatter `cssclasses` */
+.markdown-source-view.mod-cm6:is(.narrow, .width-narrow, .width-600),
+.markdown-preview-view:is(.narrow, .width-narrow, .width-600) {
+  --file-line-width: 600px;
+}
+.markdown-source-view.mod-cm6.width-800,
+.markdown-preview-view.width-800 {
+  --file-line-width: 800px;
+}
+.markdown-source-view.mod-cm6:is(.wide, .width-wide, .width-960),
+.markdown-preview-view:is(.wide, .width-wide, .width-960) {
+  --file-line-width: 960px;
+}
+.markdown-source-view.mod-cm6.width-1000,
+.markdown-preview-view.width-1000 {
+  --file-line-width: 1000px;
+}
+.markdown-source-view.mod-cm6:is(.wider, .width-wider, .width-1200),
+.markdown-preview-view:is(.wider, .width-wider, .width-1200) {
+  --file-line-width: 1200px;
+}
+.markdown-source-view.mod-cm6.width-1400,
+.markdown-preview-view.width-1400 {
+  --file-line-width: 1400px;
+}
+.markdown-source-view.mod-cm6:is(.full, .width-full),
+.markdown-preview-view:is(.full, .width-full) {
+  --file-line-width: 100%;
+}
+
 /* --------------------------------------------------------------------------
    3. Editor & prose
    -------------------------------------------------------------------------- */
